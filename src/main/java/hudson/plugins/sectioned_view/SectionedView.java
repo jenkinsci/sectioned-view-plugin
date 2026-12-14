@@ -43,7 +43,10 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -64,6 +67,41 @@ public class SectionedView extends View {
 	public void setSections(Collection<? extends SectionedViewSection> sections) {
 		this.sections.clear();
 		this.sections.addAll(sections);
+	}
+
+	/**
+	 * HTML ids of the sections, in display order, so that a URL like {@code view/Nightly/#section-tests}
+	 * jumps to a section.
+	 */
+	public List<String> getSectionAnchors() {
+		List<String> names = new ArrayList<String>();
+		for (SectionedViewSection section : sections) {
+			names.add(section.getName());
+		}
+		return anchorsFor(names);
+	}
+
+	/**
+	 * Builds an id from each name: markup dropped, letters and digits kept, the rest collapsed to dashes,
+	 * prefixed so it cannot clash with ids Jenkins itself uses. Unnamed sections get their position,
+	 * repeated names get a counter.
+	 */
+	static List<String> anchorsFor(List<String> names) {
+		Set<String> used = new HashSet<String>();
+		List<String> anchors = new ArrayList<String>(names.size());
+		for (int i = 0; i < names.size(); i++) {
+			String slug = names.get(i).replaceAll("<[^>]*>", "")
+					.replaceAll("[^\\p{L}\\p{N}]+", "-")
+					.replaceAll("^-|-$", "")
+					.toLowerCase(Locale.ROOT);
+			String base = "section-" + (slug.isEmpty() ? String.valueOf(i + 1) : slug);
+			String anchor = base;
+			for (int n = 2; !used.add(anchor); n++) {
+				anchor = base + "-" + n;
+			}
+			anchors.add(anchor);
+		}
+		return anchors;
 	}
 
 	@DataBoundConstructor
