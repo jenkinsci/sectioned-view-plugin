@@ -12,9 +12,15 @@ import static org.mockito.Mockito.verify;
 import hudson.markup.RawHtmlMarkupFormatter;
 import hudson.model.Descriptor;
 import hudson.model.FreeStyleProject;
+import hudson.model.Item;
 import hudson.model.ItemGroup;
+import hudson.model.View;
 import hudson.util.DescribableList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import jenkins.model.Jenkins;
+import org.htmlunit.Page;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlPage;
@@ -22,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.Issue;
 import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.MockAuthorizationStrategy;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 @WithJenkins
@@ -131,5 +138,32 @@ class SectionedViewTest {
         HtmlPage responsePage = saveButton.click();
 
         assertThat(responsePage.getWebResponse().getStatusCode(), is(200));
+    }
+
+    @Test
+    @Issue("JENKINS-18570")
+    void jobWithDiscoverButNoReadIsOmitted() throws Exception {
+        FreeStyleProject hidden = j.createFreeStyleProject("hidden");
+        FreeStyleProject visible = j.createFreeStyleProject("visible");
+        SectionedView sw = new SectionedView("sw");
+        j.jenkins.addView(sw);
+        ListViewSection lvs = new ListViewSection("lvs", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER);
+        lvs.setJobNames(Set.of("hidden", "visible"));
+        sw.setSections(List.of(lvs));
+
+        j.jenkins.setSecurityRealm(j.createDummySecurityRealm());
+        j.jenkins.setAuthorizationStrategy(new MockAuthorizationStrategy()
+                .grant(Jenkins.READ, View.READ).everywhere().to("alice")
+                .grant(Item.READ).onItems(visible).to("alice")
+                .grant(Item.DISCOVER).onItems(hidden).to("alice"));
+
+        JenkinsRule.WebClient wc = j.createWebClient().login("alice");
+        wc.getOptions().setThrowExceptionOnFailingStatusCode(false);
+        Page page = wc.goTo("view/sw/", null);
+
+        assertThat(page.getWebResponse().getStatusCode(), is(200));
+        String content = page.getWebResponse().getContentAsString();
+        assertThat(content, containsString("job/visible/"));
+        assertThat(content, not(containsString("job/hidden/")));
     }
 }

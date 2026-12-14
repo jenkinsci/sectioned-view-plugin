@@ -48,6 +48,7 @@ import java.util.regex.PatternSyntaxException;
 
 import jenkins.model.Jenkins;
 import org.kohsuke.stapler.Stapler;
+import org.springframework.security.access.AccessDeniedException;
 
 
 public abstract class SectionedViewSection implements ExtensionPoint, Describable<SectionedViewSection> {
@@ -216,9 +217,13 @@ public abstract class SectionedViewSection implements ExtensionPoint, Describabl
 
         List<TopLevelItem> items = new ArrayList<TopLevelItem>(names.size());
         for (String n : names) {
-            TopLevelItem item = Jenkins.get().getItem(n, itemGroup, TopLevelItem.class);
-            if (item != null)
-                items.add(item);
+            try {
+                TopLevelItem item = Jenkins.get().getItem(n, itemGroup, TopLevelItem.class);
+                if (item != null)
+                    items.add(item);
+            } catch (AccessDeniedException e) {
+                // the user may discover this item but not read it: leave it out, as core's ListView does
+            }
         }
 
         // check the filters
