@@ -23,47 +23,80 @@ THE SOFTWARE.
 -->
 
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
+  <l:userExperimentalFlag var="newDashboardPage" flagClassName="jenkins.model.experimentalflags.NewDashboardPageUserExperimentalFlag" />
+
+  <d:taglib uri="local">
+    <d:tag name="view">
+      <j:choose>
+        <j:when test="${empty(it.sections)}">
+          <j:if test="${!empty(it.ownerItemGroup.items) and !newDashboardPage}">
+            <j:set var="views" value="${it.owner.views}"/>
+            <j:set var="currentView" value="${it}"/>
+            <st:include page="viewTabs.jelly" it="${it.owner.viewsTabBar}"/>
+          </j:if>
+          <st:include page="noJob.jelly" />
+        </j:when>
+        <j:otherwise>
+          <!-- set @jobBaseUrl="" so that links to jobs will be under this view. -->
+          <j:set var="jobBaseUrl" value=""/>
+          <t:setIconSize/>
+          <div class="dashboard">
+            <j:if test="${!empty(it.sections)}">
+              <j:if test="${!newDashboardPage}">
+                <j:set var="views" value="${it.owner.views}"/>
+                <j:set var="currentView" value="${it}"/>
+                <j:choose>
+                  <j:when test="${it.owner.class.name=='hudson.model.MyViewsProperty'}">
+                    <st:include page="myViewTabs.jelly" it="${it.owner.myViewsTabBar}"/>
+                  </j:when>
+                  <j:otherwise>
+                    <st:include page="viewTabs.jelly" it="${it.owner.viewsTabBar}"/>
+                  </j:otherwise>
+                </j:choose>
+              </j:if>
+              <!-- project list -->
+              <j:set var="sectionAnchors" value="${it.sectionAnchors}"/>
+              <j:forEach var="section" items="${it.sections}" indexVar="sectionIndex">
+                <j:set var="sectionAnchor" value="${sectionAnchors.get(sectionIndex)}"/>
+                <div id="${sectionAnchor}" class="sectioned-view-section" style="${section.css}">
+                  <div style="padding: 5px; overflow: hidden;">
+                    <st:include from="${section}" page="main.jelly"/>
+                    <div style="clear:both;"></div>
+                  </div>
+                </div>
+              </j:forEach>
+              <div style="clear:both;"></div>
+              <!-- the new dashboard offers the feeds in its overflow menu -->
+              <j:if test="${!newDashboardPage}">
+                <t:rssBar-with-iconSize/>
+              </j:if>
+            </j:if>
+          </div>
+        </j:otherwise>
+      </j:choose>
+    </d:tag>
+  </d:taglib>
+
   <j:choose>
-    <j:when test="${empty(it.sections)}">
-      <j:if test="${!empty(it.ownerItemGroup.items)}">
-        <j:set var="views" value="${it.owner.views}"/>
-        <j:set var="currentView" value="${it}"/>
-        <st:include page="viewTabs.jelly" it="${it.owner.viewsTabBar}"/>
-      </j:if>
-      <st:include page="noJob.jelly" />
+    <j:when test="${newDashboardPage}">
+      <!-- same layout as core's View/main.jelly: widgets (build queue, executors) beside the view -->
+      <div class="jenkins-inline-page">
+        <div class="jenkins-inline-page__side-panel">
+          <j:if test="${h.hasPermission(app.READ)}">
+            <j:forEach var="w" items="${it.widgets}">
+              <j:set var="view" value="${it}" />
+              <st:include it="${w}" page="index.jelly" />
+            </j:forEach>
+          </j:if>
+        </div>
+        <div>
+          <local:view />
+        </div>
+      </div>
     </j:when>
     <j:otherwise>
-      <!-- set @jobBaseUrl="" so that links to jobs will be under this view. -->
-      <j:set var="jobBaseUrl" value=""/>
-      <t:setIconSize/>
-      <div class="dashboard">
-        <j:if test="${!empty(it.sections)}">
-          <j:set var="views" value="${it.owner.views}"/>
-          <j:set var="currentView" value="${it}"/>
-          <j:choose>
-            <j:when test="${it.owner.class.name=='hudson.model.MyViewsProperty'}">
-              <st:include page="myViewTabs.jelly" it="${it.owner.myViewsTabBar}"/>
-            </j:when>
-            <j:otherwise>
-              <st:include page="viewTabs.jelly" it="${it.owner.viewsTabBar}"/>
-            </j:otherwise>
-          </j:choose>
-          <!-- project list -->
-            <j:set var="sectionAnchors" value="${it.sectionAnchors}"/>
-            <j:forEach var="section" items="${it.sections}" indexVar="sectionIndex">
-              <j:set var="sectionAnchor" value="${sectionAnchors.get(sectionIndex)}"/>
-              <div id="${sectionAnchor}" class="sectioned-view-section" style="${section.css}">
-                <div style="padding: 5px; overflow: hidden;">
-                  <st:include from="${section}" page="main.jelly"/>
-                  <div style="clear:both;"></div>
-                </div>
-              </div>
-            </j:forEach>
-            <div style="clear:both;"></div>
-          <t:rssBar-with-iconSize/>
-        </j:if>
-      </div>
+      <local:view />
     </j:otherwise>
   </j:choose>
 </j:jelly>
