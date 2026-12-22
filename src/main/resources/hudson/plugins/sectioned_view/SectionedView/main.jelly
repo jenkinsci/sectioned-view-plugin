@@ -56,8 +56,10 @@ THE SOFTWARE.
                 </j:choose>
               </j:if>
               <!-- project list -->
-              <j:forEach var="section" items="${it.sections}">
-                <div style="${section.css}">
+              <j:set var="sectionAnchors" value="${it.sectionAnchors}"/>
+              <j:forEach var="section" items="${it.sections}" indexVar="sectionIndex">
+                <j:set var="sectionAnchor" value="${sectionAnchors.get(sectionIndex)}"/>
+                <div id="${sectionAnchor}" class="sectioned-view-section" style="${section.css}">
                   <div style="padding: 5px; overflow: hidden;">
                     <st:include from="${section}" page="main.jelly"/>
                     <div style="clear:both;"></div>

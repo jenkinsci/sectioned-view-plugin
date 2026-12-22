@@ -29,3 +29,20 @@
   padding: 10px;
 }
 
+/* keep a section jumped to by its anchor clear of the sticky breadcrumb bar */
+.sectioned-view-section {
+  scroll-margin-top: 4rem;
+}
+
+.sectioned-view-section-link:link,
+.sectioned-view-section-link:visited {
+  margin-left: 0.35em;
+  color: var(--text-color-secondary);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.sectioned-view-section :is(h2, h3):hover .sectioned-view-section-link,
+.sectioned-view-section-link:focus {
+  opacity: 1;
+}

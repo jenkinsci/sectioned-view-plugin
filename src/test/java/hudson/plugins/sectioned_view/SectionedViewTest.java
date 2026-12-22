@@ -1,9 +1,11 @@
 package hudson.plugins.sectioned_view;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import jenkins.model.Jenkins;
 import org.htmlunit.Page;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlPage;
@@ -165,5 +168,39 @@ class SectionedViewTest {
         String content = page.getWebResponse().getContentAsString();
         assertThat(content, containsString("job/visible/"));
         assertThat(content, not(containsString("job/hidden/")));
+    }
+
+    @Test
+    @Issue("JENKINS-21755")
+    void sectionAnchorsAreReadableAndUnique() {
+        assertThat(SectionedView.anchorsFor(Arrays.asList("Tests", "My Jobs!", "", "<b>Tests</b>", "Zażółć")),
+                contains("section-tests", "section-my-jobs", "section-3", "section-tests-2", "section-zażółć"));
+    }
+
+    @Test
+    @Issue("JENKINS-21755")
+    void sectionHeadingsLinkToTheirAnchors() throws Exception {
+        j.jenkins.setMarkupFormatter(new RawHtmlMarkupFormatter(false));
+        SectionedView sw = new SectionedView("sw");
+        j.jenkins.addView(sw);
+        sw.setSections(Arrays.asList(
+                new ListViewSection("Nightly Builds", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER),
+                new JobGraphsSection("Graphs", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER),
+                new TestResultViewSection("Results", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER),
+                new ViewListingSection("Views", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER, List.of(), 1),
+                new TextSection("Notes", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER, "text", TextSection.Style.INFO),
+                new ListViewSection("<a href=\"https://example.com/\">Docs</a>", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER)));
+
+        HtmlPage page = j.createWebClient().getPage(sw);
+
+        for (String anchor : List.of("section-nightly-builds", "section-graphs", "section-results", "section-views", "section-notes", "section-docs")) {
+            DomElement section = page.getElementById(anchor);
+            assertThat(anchor, section, notNullValue());
+            DomElement link = (DomElement) section.querySelector("h2 > a.sectioned-view-section-link, h3 > a.sectioned-view-section-link");
+            assertThat(anchor, link.getAttribute("href"), is("#" + anchor));
+        }
+        // a link in the section name stays intact next to the anchor link
+        DomElement docs = (DomElement) page.getElementById("section-docs").querySelector("h2 > a[href='https://example.com/']");
+        assertThat(docs.getTextContent(), is("Docs"));
     }
 }
