@@ -12,7 +12,7 @@
   <packaging>hpi</packaging>
   <name>Sectioned View Plugin</name>
   <version>${revision}${changelist}</version>
-  <url>https://wiki.jenkins-ci.org/display/JENKINS/Sectioned+View+Plugin</url>
+  <url>https://github.com/jenkinsci/sectioned-view-plugin</url>
   <licenses>
     <license>
       <name>The MIT license</name>
@@ -103,4 +103,3 @@
     </dependency>
   </dependencies>
 </project>
-
