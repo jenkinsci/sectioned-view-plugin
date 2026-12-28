@@ -1,0 +1,29 @@
+jenkins:
+  views:
+    - sectioned:
+        name: "test"
+        sections:
+          - textSection:
+              name: "1"
+              width: FULL
+              alignment: CENTER
+          - listViewSection:
+              name: "2"
+              width: FULL
+              alignment: CENTER
+          - textSection:
+              name: "3"
+              width: FULL
+              alignment: CENTER
+          - jobGraphsSection:
+              name: "4"
+              width: FULL
+              alignment: CENTER
+          - listViewSection:
+              name: "5"
+              width: FULL
+              alignment: CENTER
+          - testResultViewSection:
+              name: "6"
+              width: FULL
+              alignment: CENTER

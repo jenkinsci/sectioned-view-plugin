@@ -78,4 +78,14 @@ class ListViewSectionJCasCTest {
         assertTrue(section.getJobNames().contains("job alpha"),
                 "job name lookup must stay case-insensitive");
     }
+
+    @Test
+    @ConfiguredWithCode("section-order.yaml")
+    void sectionsKeepTheirOrderFromYaml(JenkinsConfiguredWithCodeRule r) {
+        List<String> names = new ArrayList<>();
+        for (SectionedViewSection section : ((SectionedView) r.jenkins.getView("test")).getSections()) {
+            names.add(section.getName());
+        }
+        assertThat(names, contains("1", "2", "3", "4", "5", "6"));
+    }
 }
