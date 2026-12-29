@@ -1,0 +1,20 @@
+jenkins:
+  views:
+    - all:
+        name: "all"
+    - sectioned:
+        name: "test"
+        sections:
+          - listViewSection:
+              name: "List"
+          - textSection:
+              name: "Text"
+              text: "Hello"
+          - folderViewSection:
+              name: "Folders"
+              jobNames:
+                - "folder"
+          - viewListingSection:
+              name: "Views"
+              views:
+                - "all"

@@ -26,8 +26,11 @@ package hudson.plugins.sectioned_view;
 import hudson.Extension;
 import hudson.model.Descriptor;
 import hudson.model.HealthReport;
+import hudson.model.ModifiableItemGroup;
 import jenkins.model.Jenkins;
 import hudson.model.Item;
+import hudson.model.ItemGroup;
+import hudson.model.Items;
 import hudson.model.Job;
 import hudson.model.Result;
 import hudson.model.Run;
@@ -35,7 +38,11 @@ import hudson.model.Saveable;
 import hudson.model.TopLevelItem;
 import hudson.model.View;
 import hudson.model.ViewDescriptor;
+import hudson.model.ViewGroup;
 import hudson.model.Descriptor.FormException;
+import hudson.model.listeners.ItemListener;
+import hudson.security.ACL;
+import hudson.security.ACLContext;
 import hudson.util.DescribableList;
 
 import java.io.IOException;
@@ -44,11 +51,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.BiFunction;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import jakarta.servlet.ServletException;
 
@@ -207,36 +218,103 @@ public class SectionedView extends View {
 
 	@Override
 	public boolean contains(TopLevelItem item) {
-		for (SectionedViewSection section : sections) {
-			if (section.contains(item, getOwnerItemGroup())) {
-				return true;
-			}
-		}
-		return false;
+		return getItems().contains(item);
 	}
 
 	@Override
 	public Item doCreateItem(StaplerRequest2 req, StaplerResponse2 rsp)
 			throws IOException, ServletException {
-        return Jenkins.get().doCreateItem(req, rsp);
+		ItemGroup<? extends TopLevelItem> group = getOwner().getItemGroup();
+		if (group instanceof ModifiableItemGroup) {
+			return ((ModifiableItemGroup<? extends TopLevelItem>) group).doCreateItem(req, rsp);
+		}
+		return null;
 	}
 
 	@Override
 	public Collection<TopLevelItem> getItems() {
-		List<TopLevelItem> items = new ArrayList<TopLevelItem>();
+		// a job may be in several sections
+		Set<TopLevelItem> items = new LinkedHashSet<TopLevelItem>();
 
 		for (SectionedViewSection section : sections) {
 		    items.addAll(section.getItems(getOwnerItemGroup()));
 		}
 
-		return items;
+		return new ArrayList<TopLevelItem>(items);
 	}
 
-	@Override
-	public void onJobRenamed(Item item, String oldName, String newName) {
+	/**
+	 * Applies the change to every job name in every section.
+	 *
+	 * @param change maps a job name to its new name, or to null to drop it
+	 * @return whether any name changed
+	 */
+	private synchronized boolean updateJobNames(BiFunction<String, ItemGroup<?>, String> change) {
+		ItemGroup<?> group = getOwner().getItemGroup();
+		boolean changed = false;
 		for (SectionedViewSection section : sections) {
-	        if(section.jobNames != null && section.jobNames.remove(oldName) && newName!=null)
-	        	section.jobNames.add(newName);
+			List<String> oldNames = new ArrayList<String>(section.jobNames);
+			List<String> newNames = new ArrayList<String>();
+			for (String oldName : oldNames) {
+				String newName = change.apply(oldName, group);
+				if (newName != null) {
+					newNames.add(newName);
+				}
+			}
+			if (!newNames.equals(oldNames)) {
+				section.setJobNames(newNames);
+				changed = true;
+			}
+		}
+		return changed;
+	}
+
+	/**
+	 * Keeps the job names of all sectioned views up to date when jobs or their folders are renamed, moved
+	 * or deleted, as core does for ListView.
+	 */
+	@Extension
+	public static final class Listener extends ItemListener {
+
+		private static final Logger LOGGER = Logger.getLogger(Listener.class.getName());
+
+		@Override
+		public void onLocationChanged(Item item, String oldFullName, String newFullName) {
+			updateAllViews((name, group) ->
+					Items.computeRelativeNamesAfterRenaming(oldFullName, newFullName, name, group));
+		}
+
+		@Override
+		public void onDeleted(Item item) {
+			updateAllViews((name, group) ->
+					name.equalsIgnoreCase(item.getRelativeNameFrom(group)) ? null : name);
+		}
+
+		private static void updateAllViews(BiFunction<String, ItemGroup<?>, String> change) {
+			try (ACLContext ignored = ACL.as2(ACL.SYSTEM2)) {
+				Jenkins jenkins = Jenkins.get();
+				updateViews(jenkins, change);
+				for (Item item : jenkins.allItems()) {
+					if (item instanceof ViewGroup) {
+						updateViews((ViewGroup) item, change);
+					}
+				}
+			}
+		}
+
+		private static void updateViews(ViewGroup owner, BiFunction<String, ItemGroup<?>, String> change) {
+			for (View view : owner.getViews()) {
+				if (view instanceof SectionedView && ((SectionedView) view).updateJobNames(change)) {
+					try {
+						view.save();
+					} catch (IOException e) {
+						LOGGER.log(Level.WARNING, "Failed to save view " + view.getViewName(), e);
+					}
+				}
+				if (view instanceof ViewGroup) {
+					updateViews((ViewGroup) view, change);
+				}
+			}
 		}
 	}
 }

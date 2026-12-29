@@ -26,6 +26,7 @@ package hudson.plugins.sectioned_view;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.DescriptorExtensionList;
 import hudson.ExtensionPoint;
+import hudson.Util;
 import hudson.model.Describable;
 import hudson.model.Descriptor;
 import hudson.model.ItemGroup;
@@ -111,8 +112,8 @@ public abstract class SectionedViewSection implements ExtensionPoint, Describabl
     }
 
     public void setIncludeRegex(String regex) throws PatternSyntaxException {
-        includeRegex = regex;
-        includePattern = Pattern.compile(regex);
+        includeRegex = Util.fixEmpty(regex);
+        includePattern = includeRegex == null ? null : Pattern.compile(includeRegex);
     }
 
     public boolean isExecutingRegexOnAllJobs() {
@@ -167,16 +168,18 @@ public abstract class SectionedViewSection implements ExtensionPoint, Describabl
     protected Object readResolve() {
         if (includeRegex != null)
             setIncludeRegex(includeRegex);
-        if (width == null)
-            width = Width.FULL;
-        if (alignment == null)
-            alignment = Positioning.CENTER;
         determineCss();
         initJobFilters();
         return this;
     }
 
     private void determineCss() {
+        // both are optional in JCasC and missing from old configurations
+        if (width == null)
+            width = Width.FULL;
+        if (alignment == null)
+            alignment = Positioning.CENTER;
+
         final StringBuffer css = new StringBuffer();
 
         css.append(alignment.getCss());

@@ -49,7 +49,7 @@ public class TextSection extends SectionedViewSection {
     public TextSection(String name, Width width, Positioning alignment, String text, Style style) {
         super(name, width, alignment);
         this.text = text;
-        this.style = style;
+        this.style = style == null ? Style.NONE : style;
     }
 
     public String getText() {
