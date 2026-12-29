@@ -12,10 +12,16 @@ import com.cloudbees.hudson.plugins.folder.Folder;
 import hudson.model.FreeStyleProject;
 import hudson.model.Items;
 import hudson.model.ListView;
+import hudson.model.View;
+import hudson.model.ViewGroup;
 import hudson.plugins.sectioned_view.SectionedViewSection.Positioning;
 import hudson.plugins.sectioned_view.SectionedViewSection.Width;
+import hudson.views.DefaultViewsTabBar;
+import hudson.views.ViewsTabBar;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.WebRequest;
 import org.htmlunit.html.HtmlForm;
@@ -74,6 +80,19 @@ class SectionedViewItemsTest {
         folder.renameTo("folder2");
         assertThat(section.getJobNames(), contains("folder2/nested2", "top2", "unrelated"));
         assertThat(inFolder.getJobNames(), contains("nested2"));
+    }
+
+    @Test
+    void jobNamesInNestedViewsFollowRenames() throws Exception {
+        FreeStyleProject job = j.createFreeStyleProject("job");
+        ParentView parent = new ParentView();
+        j.jenkins.addView(parent);
+        ListViewSection section = section("job");
+        parent.child.setSections(Arrays.asList(section));
+
+        job.renameTo("job2");
+
+        assertThat(section.getJobNames(), contains("job2"));
     }
 
     @Test
@@ -156,5 +175,49 @@ class SectionedViewItemsTest {
         assertFalse(section.isChecked("other"));
         j.submit(j.createWebClient().getPage(view, "configure").getFormByName("viewConfig"));
         j.createWebClient().getPage(view);
+    }
+
+    /** A view that holds a sectioned view, like those of the Nested View plugin. */
+    private static class ParentView extends ListView implements ViewGroup {
+
+        private final SectionedView child = new ChildView(this);
+
+        ParentView() {
+            super("parent");
+        }
+
+        @Override
+        public Collection<View> getViews() {
+            return List.of(child);
+        }
+
+        @Override
+        public View getView(String name) {
+            return child.getViewName().equals(name) ? child : null;
+        }
+
+        @Override
+        public boolean canDelete(View view) {
+            return false;
+        }
+
+        @Override
+        public void deleteView(View view) {}
+
+        @Override
+        public void onViewRenamed(View view, String oldName, String newName) {}
+
+        @Override
+        public ViewsTabBar getViewsTabBar() {
+            return new DefaultViewsTabBar();
+        }
+    }
+
+    private static class ChildView extends SectionedView {
+
+        ChildView(ViewGroup owner) {
+            super("child");
+            this.owner = owner;
+        }
     }
 }
