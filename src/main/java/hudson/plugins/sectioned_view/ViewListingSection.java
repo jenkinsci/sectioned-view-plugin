@@ -57,7 +57,7 @@ public class ViewListingSection extends SectionedViewSection {
     }
 
     public boolean isChecked(String viewName) {
-        return views.contains(viewName);
+        return views != null && views.contains(viewName);
     }
 
     public void setColumns(int columns) {
@@ -65,12 +65,12 @@ public class ViewListingSection extends SectionedViewSection {
     }
 
     public int getColumns() {
-        return columns;
+        return Math.max(1, columns); // 0 when left out in JCasC
     }
 
     public List<Collection<View>> getNestedViewColumns(ViewGroup viewGroup) {
         List<Collection<View>> nestedViewColumns = new ArrayList<Collection<View>>();
-        for (int i = 0; i < columns; i++) {
+        for (int i = 0; i < getColumns(); i++) {
             nestedViewColumns.add(new ArrayList<View>());
         }
         
@@ -95,7 +95,7 @@ public class ViewListingSection extends SectionedViewSection {
                 }
             }
             if (skipView) continue;
-            nestedViewColumns.get(column % columns).add(view);
+            nestedViewColumns.get(column % getColumns()).add(view);
             column++;
         }
         return nestedViewColumns;

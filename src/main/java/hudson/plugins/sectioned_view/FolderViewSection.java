@@ -69,7 +69,7 @@ public class FolderViewSection extends SectionedViewSection {
 
     public List<List<Node>> getColumnsWithContent(ItemGroup<? extends TopLevelItem> itemGroup, int baseFolderLevel) {
         List<List<Node>> columns = new ArrayList<List<Node>>();
-        for (int i = 0; i < viewColumns; i++) {
+        for (int i = 0; i < getViewColumns(); i++) {
             columns.add(new ArrayList<Node>());
         }
 
@@ -78,7 +78,7 @@ public class FolderViewSection extends SectionedViewSection {
         int columnIndex = 0;
         for (Node node : filteredNodes) {
             columns.get(columnIndex).add(node);
-            columnIndex = columnIndex == viewColumns -1 ? 0 : columnIndex + 1;
+            columnIndex = columnIndex == getViewColumns() - 1 ? 0 : columnIndex + 1;
         }
 
         return columns;
@@ -140,12 +140,12 @@ public class FolderViewSection extends SectionedViewSection {
     }
 
     public void setRegexFilter(String regexFilter) throws PatternSyntaxException {
-        this.regexFilterPattern = Pattern.compile(regexFilter);
+        this.regexFilterPattern = regexFilter == null ? null : Pattern.compile(regexFilter);
         this.regexFilter = regexFilter;
     }
 
     public int getViewColumns() {
-        return viewColumns;
+        return Math.max(1, viewColumns); // 0 when left out in JCasC
     }
 
     public void setViewColumns(int viewColumns) {
