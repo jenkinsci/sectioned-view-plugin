@@ -1,5 +1,21 @@
 # Changelog
 
+### Release 1.34 - 29 Dec 2026
+
+* Support the new experimental Dashboard view ([#84](https://github.com/jenkinsci/sectioned-view-plugin/issues/84), [PR #85](https://github.com/jenkinsci/sectioned-view-plugin/pull/85))
+* [JENKINS-21755](https://issues.jenkins.io/browse/JENKINS-21755) Add HTML anchors to sections ([PR #143](https://github.com/jenkinsci/sectioned-view-plugin/pull/143))
+* [JENKINS-18570](https://issues.jenkins.io/browse/JENKINS-18570) Skip jobs the user can discover but not read ([PR #142](https://github.com/jenkinsci/sectioned-view-plugin/pull/142))
+* Keep section order when loading a view from JCasC. `SectionedView.setSections` now takes a `List` ([PR #145](https://github.com/jenkinsci/sectioned-view-plugin/pull/145))
+* Keep jobs in their sections when they or their folders are renamed or moved ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* Create new items in the folder of the view instead of at the top level ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* Fix saving a section with an empty regular expression ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* Allow leaving out optional section settings in JCasC ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* List a job once in the API when it is in several sections ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* `SectionedView.contains` now finds jobs included by regular expression, and skips jobs the user cannot read ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* Fix errors logged for a view listing section with no views selected ([PR #147](https://github.com/jenkinsci/sectioned-view-plugin/pull/147))
+* Move documentation from the wiki to GitHub and update screenshots ([PR #144](https://github.com/jenkinsci/sectioned-view-plugin/pull/144))
+* Bump org.jenkins-ci.plugins:plugin from 6.2221 to 6.2268 ([PR #93](https://github.com/jenkinsci/sectioned-view-plugin/pull/93), [PR #146](https://github.com/jenkinsci/sectioned-view-plugin/pull/146))
+
 ### Release 1.33 - 28 Aug 2026
 
 * [JENKINS-59551](https://issues.jenkins.io/browse/JENKINS-59551) Add support for configuring list section columns through JCasC ([PR #89](https://github.com/jenkinsci/sectioned-view-plugin/pull/89))
