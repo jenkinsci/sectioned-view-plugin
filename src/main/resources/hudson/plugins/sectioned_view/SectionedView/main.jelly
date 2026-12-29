@@ -78,25 +78,6 @@ THE SOFTWARE.
     </d:tag>
   </d:taglib>
 
-  <j:choose>
-    <j:when test="${newDashboardPage}">
-      <!-- same layout as core's View/main.jelly: widgets (build queue, executors) beside the view -->
-      <div class="jenkins-inline-page">
-        <div class="jenkins-inline-page__side-panel">
-          <j:if test="${h.hasPermission(app.READ)}">
-            <j:forEach var="w" items="${it.widgets}">
-              <j:set var="view" value="${it}" />
-              <st:include it="${w}" page="index.jelly" />
-            </j:forEach>
-          </j:if>
-        </div>
-        <div>
-          <local:view />
-        </div>
-      </div>
-    </j:when>
-    <j:otherwise>
-      <local:view />
-    </j:otherwise>
-  </j:choose>
+  <!-- The new dashboard shows running and queued builds on its Recent tab, so there are no widgets beside the view -->
+  <local:view />
 </j:jelly>
