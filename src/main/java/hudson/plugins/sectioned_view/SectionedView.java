@@ -64,7 +64,7 @@ public class SectionedView extends View {
 		return sections;
 	}
 
-	public void setSections(Collection<? extends SectionedViewSection> sections) {
+	public void setSections(List<? extends SectionedViewSection> sections) {
 		this.sections.clear();
 		this.sections.addAll(sections);
 	}
