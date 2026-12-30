@@ -4,9 +4,13 @@ jenkins:
         name: "all"
     - sectioned:
         name: "test"
+        stackWhenNarrow: false
         sections:
           - listViewSection:
               name: "List"
+          - listViewSection:
+              name: "List without counts"
+              showStatusCounts: false
           - textSection:
               name: "Text"
               text: "Hello"

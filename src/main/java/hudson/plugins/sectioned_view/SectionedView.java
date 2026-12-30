@@ -64,12 +64,28 @@ import java.util.logging.Logger;
 import jakarta.servlet.ServletException;
 
 import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.StaplerResponse2;
 
 public class SectionedView extends View {
 
 	private DescribableList<SectionedViewSection, Descriptor<SectionedViewSection>> sections;
+
+	/** Stored the other way round so that views saved before this setting existed stack their sections. */
+	private boolean keepSideBySide;
+
+	/**
+	 * Whether sections that are next to each other are placed below each other when the window is narrow.
+	 */
+	public boolean isStackWhenNarrow() {
+		return !keepSideBySide;
+	}
+
+	@DataBoundSetter
+	public void setStackWhenNarrow(boolean stackWhenNarrow) {
+		this.keepSideBySide = !stackWhenNarrow;
+	}
 
 	public Iterable<SectionedViewSection> getSections() {
 		return sections;
@@ -198,6 +214,7 @@ public class SectionedView extends View {
 	@Override
 	protected void submit(StaplerRequest2 req) throws ServletException, FormException {
 		initSections();
+		setStackWhenNarrow(req.getSubmittedForm().optBoolean("stackWhenNarrow", isStackWhenNarrow()));
 		try {
             sections.rebuildHetero(req, req.getSubmittedForm(), Jenkins
             		.get().<SectionedViewSection, Descriptor<SectionedViewSection>>getDescriptorList(SectionedViewSection.class),

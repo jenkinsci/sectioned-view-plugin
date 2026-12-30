@@ -3,9 +3,12 @@ package hudson.plugins.sectioned_view;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -24,8 +27,10 @@ import java.util.Set;
 import jenkins.model.Jenkins;
 import org.htmlunit.Page;
 import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlForm;
+import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -202,5 +207,76 @@ class SectionedViewTest {
         // a link in the section name stays intact next to the anchor link
         DomElement docs = (DomElement) page.getElementById("section-docs").querySelector("h2 > a[href='https://example.com/']");
         assertThat(docs.getTextContent(), is("Docs"));
+    }
+
+    @Test
+    void statusCountsCanBeTurnedOffPerSection() throws Exception {
+        FreeStyleProject passing = j.createFreeStyleProject("passing");
+        j.buildAndAssertSuccess(passing);
+        j.createFreeStyleProject("new");
+        SectionedView sw = new SectionedView("sw");
+        j.jenkins.addView(sw);
+        ListViewSection on = new ListViewSection("On", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER);
+        on.setJobNames(Set.of("passing", "new"));
+        ListViewSection off = new ListViewSection("Off", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER);
+        off.setJobNames(Set.of("passing", "new"));
+        off.setShowStatusCounts(false);
+        sw.setSections(List.of(on, off));
+
+        j.configRoundtrip(sw);
+
+        HtmlPage page = j.createWebClient().getPage(sw);
+        assertThat(page.getElementById("section-on").querySelectorAll(".sectioned-view-summary__item").stream().map(DomNode::asNormalizedText).toList(),
+                contains("1 passed", "1 not built"));
+        assertThat(page.getElementById("section-off").querySelector(".sectioned-view-summary"), nullValue());
+    }
+
+    @Test
+    void stackingCanBeTurnedOffPerView() throws Exception {
+        SectionedView sw = new SectionedView("sw");
+        j.jenkins.addView(sw);
+        sw.setSections(List.of(new ListViewSection("List", SectionedViewSection.Width.HALF, SectionedViewSection.Positioning.LEFT)));
+
+        j.configRoundtrip(sw);
+        assertThat(sw.isStackWhenNarrow(), is(true));
+        assertThat(j.createWebClient().getPage(sw).querySelectorAll(".sectioned-view-sections--stack"), hasSize(1));
+
+        HtmlForm form = j.createWebClient().getPage(sw, "configure").getFormByName("viewConfig");
+        form.getInputByName("_.stackWhenNarrow").setChecked(false);
+        j.submit(form);
+        assertThat(sw.isStackWhenNarrow(), is(false));
+        assertThat(j.createWebClient().getPage(sw).querySelectorAll(".sectioned-view-sections--stack"), hasSize(0));
+
+        j.configRoundtrip(sw);
+        assertThat(sw.isStackWhenNarrow(), is(false));
+    }
+
+    @Test
+    void viewsSavedByOlderVersionsShowCountsAndStack() {
+        SectionedView sw = new SectionedView("sw");
+        sw.setSections(List.of(new ListViewSection("List", SectionedViewSection.Width.HALF, SectionedViewSection.Positioning.LEFT)));
+        String xml = Jenkins.XSTREAM2.toXML(sw).replaceAll("<(hideStatusCounts|keepSideBySide)>.*?</\\1>", "");
+        assertThat(xml, not(containsString("hideStatusCounts")));
+        assertThat(xml, not(containsString("keepSideBySide")));
+
+        SectionedView loaded = (SectionedView) Jenkins.XSTREAM2.fromXML(xml);
+
+        assertThat(loaded.isStackWhenNarrow(), is(true));
+        assertThat(loaded.getSections().iterator().next().isShowStatusCounts(), is(true));
+    }
+
+    @Test
+    void enterInTheJobSearchDoesNotSaveTheView() throws Exception {
+        j.createFreeStyleProject("job");
+        SectionedView sw = new SectionedView("sw");
+        j.jenkins.addView(sw);
+        sw.setSections(List.of(new ListViewSection("List", SectionedViewSection.Width.FULL, SectionedViewSection.Positioning.CENTER)));
+
+        HtmlPage page = j.createWebClient().getPage(sw, "configure");
+        HtmlInput search = (HtmlInput) page.querySelector(".sectioned-view-picker input[type=search]");
+        search.type('\n');
+
+        HtmlPage after = (HtmlPage) page.getWebClient().getCurrentWindow().getEnclosedPage();
+        assertThat(after.getUrl().getPath(), endsWith("/configure"));
     }
 }

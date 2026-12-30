@@ -1,0 +1,39 @@
+<!--
+The MIT License
+
+Copyright (c) 2009-2011, Timothy Bingaman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:sv="/lib/sectioned_view">
+  <st:documentation>
+    Status and name of a job, with the folders it is in on a line of their own.
+    <st:attribute name="job" use="required">Job to show.</st:attribute>
+  </st:documentation>
+  <div class="sectioned-view-job">
+    <j:if test="${attrs.job.iconColor.iconName != null}">
+      <l:icon src="symbol-status-${attrs.job.iconColor.iconName}" tooltip="${attrs.job.iconColor.description}"/>
+    </j:if>
+    <div class="sectioned-view-job__name">
+      <a href="${h.getRelativeLinkTo(attrs.job)}" title="${attrs.job.fullDisplayName}">${attrs.job.displayName}</a>
+      <j:if test="${attrs.job.parent != app}"><span>${attrs.job.parent.fullDisplayName}</span></j:if>
+    </div>
+  </div>
+</j:jelly>

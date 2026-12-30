@@ -58,13 +58,8 @@ THE SOFTWARE.
             <local:tree-view items="${descriptor.getAllFolders(it.ownerItemGroup)}"/>
           </div>
         </f:entry>
+        <sv:placement/>
         <f:advanced>
-            <f:entry field="alignment" title="${%Align}">
-                <f:enum>${it.description}</f:enum>
-            </f:entry>
-            <f:entry field="width" title="${%Width}">
-                <f:enum>${it.description}</f:enum>
-            </f:entry>
             <f:entry field="viewColumns" title="${%Columns}">
                 <f:number default="1" clazz="required positive-number" min="1"/>
             </f:entry>

@@ -22,30 +22,39 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 -->
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:sv="/lib/sectioned_view" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
   <d:taglib uri="local">
     <d:tag name="list-child-nodes">
       <j:if test="${childNodes.size() > 0}">
         <ul>
           <j:forEach var="node" items="${childNodes}">
-            <li><a href="${rootURL}/${node.url}">${node.name}</a><j:if test="${node.childNodes != null}"><local:list-child-nodes childNodes="${node.childNodes}"/></j:if></li>
+            <li><a href="${rootURL}/${node.url}">
+              <j:choose>
+                <j:when test="${node.item.iconColor.iconName != null}"><l:icon src="symbol-status-${node.item.iconColor.iconName}" tooltip="${node.item.iconColor.description}"/></j:when>
+                <j:otherwise><l:icon src="symbol-folder"/></j:otherwise>
+              </j:choose>
+              <span>${node.name}</span></a><j:if test="${node.childNodes != null}"><local:list-child-nodes childNodes="${node.childNodes}"/></j:if></li>
           </j:forEach>
         </ul>
       </j:if>
     </d:tag>
   </d:taglib>
 
-  <j:if test="${section.name.length() > 0}">
-    <h2><j:out value="${app.markupFormatter.translate(section.name)}"/><a class="sectioned-view-section-link" href="#${sectionAnchor}" aria-label="Link to this section">#</a></h2>
-  </j:if>
-  <div>
-    <table>
-      <tr>
-        <j:forEach var="column" items="${section.getColumnsWithContent(it.ownerItemGroup, section.baseFolderLevel(it))}">
-          <td>
+  <sv:header/>
+  <j:set var="columns" value="${section.getColumnsWithContent(it.ownerItemGroup, section.baseFolderLevel(it))}"/>
+  <j:choose>
+  <j:when test="${columns.get(0).isEmpty()}">
+    <sv:empty title="${%No folders in this section.}" action="${%Choose folders}"/>
+  </j:when>
+  <j:otherwise>
+        <div class="sectioned-view-cards">
+        <j:forEach var="column" items="${columns}">
+          <div class="sectioned-view-cards__column">
             <j:forEach var="node" items="${column}">
               <div class="jenkins-card sectioned-view-card">
-                <div class="jenkins-alert jenkins-alert-info jenkins-!-margin-bottom-0"><a href="${rootURL}/${node.url}">${node.name}</a></div>
+                <a class="sectioned-view-card__title" href="${rootURL}/${node.url}">
+                  <l:icon src="symbol-folder"/><span>${node.name}</span>
+                </a>
                 <j:if test="${node.childNodes != null}">
                   <div class="sectioned-view-panel-content">
                     <local:list-child-nodes childNodes="${node.childNodes}"/>
@@ -53,10 +62,10 @@ THE SOFTWARE.
                 </j:if>
               </div>
             </j:forEach>
-          </td>
+          </div>
         </j:forEach>
-      </tr>
-    </table>
-  </div>
+      </div>
+  </j:otherwise>
+  </j:choose>
 
 </j:jelly>

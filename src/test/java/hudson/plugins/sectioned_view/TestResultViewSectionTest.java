@@ -1,6 +1,7 @@
 package hudson.plugins.sectioned_view;
 
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hudson.Functions;
@@ -63,6 +64,24 @@ class TestResultViewSectionTest {
 
         assertTrue(out.contains("tests view"), out);
         assertTrue(out.contains("test_project"), out);
-        assertTrue(out.contains("1 failure"), out);
+        assertTrue(out.contains("1 failed"), out);
+        assertEquals(2, bars(out), out);
+
+        // the chart covers the latest 20 builds, whether or not they have test results,
+        // so that rendering the page does not load the whole build history
+        p.getPublishersList().clear();
+        for (int i = 0; i < 20; i++) {
+            j.buildAndAssertSuccess(p);
+        }
+        p.getPublishersList().add(new JUnitResultArchiver("*.xml"));
+        j.buildAndAssertStatus(Result.UNSTABLE, p);
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            out = wc.getPage(sectionedView).getWebResponse().getContentAsString();
+        }
+        assertEquals(1, bars(out), out);
+    }
+
+    private static int bars(String page) {
+        return page.split("class=\"sectioned-view-trend__build\"", -1).length - 1;
     }
 }

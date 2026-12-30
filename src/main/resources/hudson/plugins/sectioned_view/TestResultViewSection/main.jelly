@@ -24,20 +24,25 @@ THE SOFTWARE.
 
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:sv="/lib/sectioned_view" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
-<j:if test="${section.name.length() > 0}">
-  <h2><j:out value="${app.markupFormatter.translate(section.name)}"/><a class="sectioned-view-section-link" href="#${sectionAnchor}" aria-label="Link to this section">#</a></h2>
-</j:if>
-                <j:set var="sectionItems" value="${section.getItems(it.ownerItemGroup)}"/>
-                <j:if test="${empty(sectionItems)}">
-                  <p>No jobs in this section.</p>
-                </j:if>
-                <j:forEach var="job" items="${sectionItems}">
-                  <div style="float: left; margin: 0px 0px 5px 1rem;">
-                    <j:set var="jobName" value="${job.fullDisplayName}"/>
-                    <h3><a href="${h.getRelativeLinkTo(job)}">${jobName.length() > 33 ? jobName.substring(0, 15) + "..." + jobName.substring(jobName.length() - 15) : jobName}</a></h3>
-                    <j:forEach var="a" items="${job.allActions}">
-                      <sv:graph action="${a}" width="250" height="100" relativeUrl="${h.getRelativeLinkTo(job)}"/>
-                    </j:forEach>
-                  </div>
-                </j:forEach>
+  <j:set var="sectionItems" value="${section.getItems(it.ownerItemGroup)}"/>
+  <sv:header items="${sectionItems}"/>
+  <j:if test="${empty(sectionItems)}">
+    <sv:empty title="${%No jobs in this section.}" action="${%Choose jobs}"/>
+  </j:if>
+  <div class="sectioned-view-jobs">
+    <j:forEach var="job" items="${sectionItems}">
+      <div class="jenkins-card sectioned-view-job-card">
+        <sv:jobTitle job="${job}"/>
+        <j:set var="graphs">
+          <j:forEach var="a" items="${job.allActions}">
+            <sv:graph action="${a}" width="250" height="100" relativeUrl="${h.getRelativeLinkTo(job)}"/>
+          </j:forEach>
+        </j:set>
+        <j:choose>
+          <j:when test="${empty(graphs.trim())}"><p class="sectioned-view-job-card__none">${%No test results yet.}</p></j:when>
+          <j:otherwise><j:out value="${graphs}"/></j:otherwise>
+        </j:choose>
+      </div>
+    </j:forEach>
+  </div>
 </j:jelly>

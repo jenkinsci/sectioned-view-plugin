@@ -37,6 +37,9 @@ THE SOFTWARE.
                      addCaption="${%Add Section}"
                      deleteCaption="${%Delete section}"/>
     </f:block>
+    <f:entry field="stackWhenNarrow">
+      <f:checkbox title="${%Stack sections in narrow windows}" description="${%Shows one section per row when there is no room to place them side by side.}"/>
+    </f:entry>
   </f:section>
 
 </j:jelly>

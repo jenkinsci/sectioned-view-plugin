@@ -41,7 +41,8 @@ THE SOFTWARE.
           <!-- set @jobBaseUrl="" so that links to jobs will be under this view. -->
           <j:set var="jobBaseUrl" value=""/>
           <t:setIconSize/>
-          <div class="dashboard">
+          <st:adjunct includes="hudson.plugins.sectioned_view.sectioned-view"/>
+          <div class="dashboard sectioned-view-dashboard">
             <j:if test="${!empty(it.sections)}">
               <j:if test="${!newDashboardPage}">
                 <j:set var="views" value="${it.owner.views}"/>
@@ -57,16 +58,18 @@ THE SOFTWARE.
               </j:if>
               <!-- project list -->
               <j:set var="sectionAnchors" value="${it.sectionAnchors}"/>
+              <div class="sectioned-view-sections ${it.stackWhenNarrow ? 'sectioned-view-sections--stack' : ''}">
               <j:forEach var="section" items="${it.sections}" indexVar="sectionIndex">
                 <j:set var="sectionAnchor" value="${sectionAnchors.get(sectionIndex)}"/>
                 <div id="${sectionAnchor}" class="sectioned-view-section" style="${section.css}">
-                  <div style="padding: 5px; overflow: hidden;">
+                  <div class="sectioned-view-section__content">
                     <st:include from="${section}" page="main.jelly"/>
                     <div style="clear:both;"></div>
                   </div>
                 </div>
               </j:forEach>
               <div style="clear:both;"></div>
+              </div>
               <!-- the new dashboard offers the feeds in its overflow menu -->
               <j:if test="${!newDashboardPage}">
                 <t:rssBar-with-iconSize/>

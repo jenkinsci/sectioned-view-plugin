@@ -23,27 +23,14 @@ THE SOFTWARE.
 -->
 
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:sv="/lib/sectioned_view" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
     <f:entry title="Name" field="name">
       <f:textbox />
     </f:entry>
+    <sv:jobPicker/>
+    <sv:placement/>
+    <sv:statusCounts/>
     <f:advanced>
-      <f:entry field="alignment" title="${%Align}">
-        <f:enum>${it.description}</f:enum>
-      </f:entry>
-      <f:entry field="width" title="${%Width}">
-        <f:enum>${it.description}</f:enum>
-      </f:entry>
-      <f:entry title="${%Jobs}">
-        <div class="listview-jobs">
-          <j:forEach var="job" items="${h.getAllTopLevelItems(it.ownerItemGroup)}">
-            <f:entry title="${h.getRelativeNameFrom(job, it.ownerItemGroup, true)}">
-              <f:checkbox name='sections.${descriptor.escapeJobName(h.getRelativeNameFrom(job, it.ownerItemGroup, false))}' checked="${instance.contains(job, it.ownerItemGroup)}" />
-            </f:entry>
-          </j:forEach>
-        </div>
-      </f:entry>
-
       <f:optionalBlock name="useincluderegex" title="${%Use a regular expression to include jobs into the view}"
                    checked="${instance.includeRegex != null}" help="/help/view-config/includeregex.html">
         <f:entry title="${%Regular expression}" field="includeRegex">

@@ -23,17 +23,13 @@ THE SOFTWARE.
 -->
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
-<table style="border: none; margin: 0; padding: 0;">
-  <tr>
-    <td>
-      <j:set var="divClass" value="${section.style.cssClass != '' ? 'sectioned-view-text jenkins-alert ' + section.style.cssClass : 'sectioned-view-text'}" />
-      <div class="${divClass}">
-        <j:if test="${section.name.length() > 0}">
-          <h3><j:out value="${app.markupFormatter.translate(section.name)}"/><a class="sectioned-view-section-link" href="#${sectionAnchor}" aria-label="Link to this section">#</a></h3>
-        </j:if>
-        <div style="white-space: normal"><j:out value="${app.markupFormatter.translate(section.text)}"/></div>
-      </div>
-    </td>
-  </tr>
-</table>
+<div class="sectioned-view-text${section.style.cssClass != '' ? ' jenkins-alert ' + section.style.cssClass : ''}">
+  <j:if test="${section.style.icon != null}"><l:icon src="${section.style.icon}"/></j:if>
+  <div>
+    <j:if test="${section.name.length() > 0}">
+      <h3><j:out value="${app.markupFormatter.translate(section.name)}"/><a class="sectioned-view-section-link" href="#${sectionAnchor}" aria-label="Link to this section">#</a></h3>
+    </j:if>
+    <div><j:out value="${app.markupFormatter.translate(section.text)}"/></div>
+  </div>
+</div>
 </j:jelly>

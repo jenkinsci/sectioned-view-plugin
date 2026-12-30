@@ -27,10 +27,12 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.DescriptorExtensionList;
 import hudson.ExtensionPoint;
 import hudson.Util;
+import hudson.model.BallColor;
 import hudson.model.Describable;
 import hudson.model.Descriptor;
 import hudson.model.ItemGroup;
 import hudson.model.Items;
+import hudson.model.Job;
 import hudson.model.Saveable;
 import hudson.model.TopLevelItem;
 import hudson.util.DescribableList;
@@ -40,7 +42,9 @@ import hudson.views.ViewJobFilter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -48,6 +52,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import jenkins.model.Jenkins;
+import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.Stapler;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -89,6 +94,11 @@ public abstract class SectionedViewSection implements ExtensionPoint, Describabl
     private Width width;
 
     private Positioning alignment;
+
+    /**
+     * Stored the other way round so that sections saved before this setting existed show the counts.
+     */
+    private boolean hideStatusCounts;
 
     transient String css;
 
@@ -150,6 +160,18 @@ public abstract class SectionedViewSection implements ExtensionPoint, Describabl
 
     public void setAlignment(Positioning alignment) {
         this.alignment = alignment;
+    }
+
+    /**
+     * Whether the heading shows how many jobs have each status.
+     */
+    public boolean isShowStatusCounts() {
+        return !hideStatusCounts;
+    }
+
+    @DataBoundSetter
+    public void setShowStatusCounts(boolean showStatusCounts) {
+        this.hideStatusCounts = !showStatusCounts;
     }
 
     public boolean contains(TopLevelItem item, ItemGroup<? extends TopLevelItem> itemGroup) {
@@ -236,6 +258,19 @@ public abstract class SectionedViewSection implements ExtensionPoint, Describabl
             items = jobFilter.filter(items, allItems, null);
         }
         return items;
+    }
+
+    /**
+     * How many of the items have each status, worst first. Items without a status, such as folders, are left out.
+     */
+    public Map<BallColor, Integer> countByStatus(Collection<TopLevelItem> items) {
+        Map<BallColor, Integer> counts = new EnumMap<>(BallColor.class);
+        for (TopLevelItem item : items) {
+            if (item instanceof Job) {
+                counts.merge(((Job<?, ?>) item).getIconColor().noAnime(), 1, Integer::sum);
+            }
+        }
+        return counts;
     }
 
     protected void initJobFilters() {
