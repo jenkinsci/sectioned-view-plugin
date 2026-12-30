@@ -60,7 +60,8 @@ THE SOFTWARE.
               <j:forEach var="section" items="${it.sections}" indexVar="sectionIndex">
                 <j:set var="sectionAnchor" value="${sectionAnchors.get(sectionIndex)}"/>
                 <div id="${sectionAnchor}" class="sectioned-view-section" style="${section.css}">
-                  <div style="padding: 5px; overflow: hidden;">
+                  <!-- Scrolls sideways when a section is wider than the page, rather than cutting it off -->
+                  <div style="padding: 5px; overflow: auto;">
                     <st:include from="${section}" page="main.jelly"/>
                     <div style="clear:both;"></div>
                   </div>
@@ -78,6 +79,26 @@ THE SOFTWARE.
     </d:tag>
   </d:taglib>
 
-  <!-- The new dashboard shows running and queued builds on its Recent tab, so there are no widgets beside the view -->
-  <local:view />
+  <j:choose>
+    <!-- The page shows the dashboard's tabs, whose Recent tab shows running and queued builds, when core sets
+         dashboard. On cores that don't, the build queue and executors show beside the view instead. -->
+    <j:when test="${newDashboardPage and dashboard == null}">
+      <div class="jenkins-inline-page">
+        <div class="jenkins-inline-page__side-panel">
+          <j:if test="${h.hasPermission(app.READ)}">
+            <j:forEach var="w" items="${it.widgets}">
+              <j:set var="view" value="${it}" />
+              <st:include it="${w}" page="index.jelly" />
+            </j:forEach>
+          </j:if>
+        </div>
+        <div>
+          <local:view />
+        </div>
+      </div>
+    </j:when>
+    <j:otherwise>
+      <local:view />
+    </j:otherwise>
+  </j:choose>
 </j:jelly>
