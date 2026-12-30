@@ -1,0 +1,74 @@
+<!--
+The MIT License
+
+Copyright (c) 2009-2011, Timothy Bingaman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler">
+  <st:documentation>
+    Latest test result of a job in words, and a bar chart of its latest 20 builds.
+    <st:attribute name="action" use="required">Test result action of the job.</st:attribute>
+    <st:attribute name="relativeUrl" use="required">Relative URL of the job.</st:attribute>
+  </st:documentation>
+  <j:set var="latest" value="${attrs.action.lastTestResultAction}"/>
+  <j:if test="${latest != null}">
+    <div class="sectioned-view-result">
+      <j:choose>
+        <j:when test="${latest.failCount gt 0}">
+          <strong>${%failed(latest.failCount)}</strong>
+          <span>${%ofTestsInBuild(latest.totalCount, latest.run.number.toString())}</span>
+        </j:when>
+        <j:otherwise>
+          <strong>${%allPassed(latest.totalCount - latest.skipCount)}</strong>
+          <span>${%inBuild(latest.run.number.toString())}</span>
+        </j:otherwise>
+      </j:choose>
+    </div>
+    <!-- counts builds, not results: previousResult would search the whole build history for one -->
+    <j:set var="max" value="1"/>
+    <j:set var="run" value="${latest.run}"/>
+    <j:forEach begin="1" end="20">
+      <j:if test="${run != null}">
+        <j:set var="result" value="${run.getAction(latest.class)}"/>
+        <j:if test="${result != null and result.totalCount gt max}"><j:set var="max" value="${result.totalCount}"/></j:if>
+        <j:set var="run" value="${run.previousBuild}"/>
+      </j:if>
+    </j:forEach>
+    <div class="sectioned-view-trend" style="--max: ${max}" role="group" aria-label="${%Test results of the latest builds, newest first}">
+      <j:set var="run" value="${latest.run}"/>
+      <j:forEach begin="1" end="20">
+        <j:if test="${run != null}">
+          <j:set var="result" value="${run.getAction(latest.class)}"/>
+          <j:if test="${result != null}">
+            <j:set var="passed" value="${result.totalCount - result.failCount - result.skipCount}"/>
+            <j:set var="label" value="${%counts(run.number.toString(), result.failCount, passed, result.skipCount)}"/>
+            <a class="sectioned-view-trend__build" href="${attrs.relativeUrl}${run.number}/${result.urlName}/" tooltip="${label}" aria-label="${label}"
+               style="--failed: ${result.failCount}; --other: ${result.totalCount - result.failCount}">
+              <j:if test="${result.totalCount gt result.failCount}"><span class="sectioned-view-trend__other"/></j:if>
+              <j:if test="${result.failCount gt 0}"><span class="sectioned-view-trend__failed"/></j:if>
+            </a>
+          </j:if>
+          <j:set var="run" value="${run.previousBuild}"/>
+        </j:if>
+      </j:forEach>
+    </div>
+  </j:if>
+</j:jelly>

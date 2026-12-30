@@ -82,15 +82,17 @@ public class TextSection extends SectionedViewSection {
      * Constants that control how a Text Section is styled.
      */
     public enum Style {
-        NONE("None", ""),
-        NOTE("Note", "jenkins-alert-warning"),
-        INFO("Info", "jenkins-alert-info"),
-        WARN("Warning", "jenkins-alert-danger"),
-        TIP("Tip", "jenkins-alert-success");
+        NONE("None", "", null),
+        NOTE("Note", "jenkins-alert-warning", "symbol-document-text"),
+        INFO("Info", "jenkins-alert-info", "symbol-information-circle"),
+        WARN("Warning", "jenkins-alert-danger", "symbol-caution plugin-sectioned-view"),
+        TIP("Tip", "jenkins-alert-success", "symbol-tip plugin-sectioned-view");
 
         private final String description;
 
         private final String cssClass;
+
+        private final String icon;
 
         public String getDescription() {
             return description;
@@ -100,13 +102,18 @@ public class TextSection extends SectionedViewSection {
             return cssClass;
         }
 
+        public String getIcon() {
+            return icon;
+        }
+
         public String getName() {
             return name();
         }
 
-        Style(String description, String cssClass) {
+        Style(String description, String cssClass, String icon) {
             this.description = description;
             this.cssClass = cssClass;
+            this.icon = icon;
         }
 
         static {

@@ -23,30 +23,6 @@ THE SOFTWARE.
 -->
 
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
-  <j:set var="tr" value="${action.lastTestResultAction}" />
-  <j:choose>
-    <j:when test="${tr==null}">
-      <p>No tests results to display.</p>
-    </j:when>
-    <j:otherwise>
-      <div style="float: left;">
-        <div class="test-trend-caption">
-          ${%Test Result Trend}
-        </div>
-        <div>
-          <p><b>Latest:</b> <t:test-result it="${tr}" /></p>
-          <j:choose>
-            <j:when test="${tr.previousResult==null}">
-              <!-- at least two data points are required for a trend report -->
-              <p>Not enough runs to display trend.</p>
-            </j:when>
-            <j:otherwise>
-              <img src="${relativeUrl}${action.urlName}/trend?width=${width}&amp;height=${height}" lazymap="${relativeUrl}${action.urlName}/trendMap?width=${width}&amp;height=${height}&amp;rel=${relativeUrl}" alt="[Test result trend chart]"/>
-            </j:otherwise>
-          </j:choose>
-        </div>
-      </div>
-    </j:otherwise>
-  </j:choose>
+<j:jelly xmlns:j="jelly:core" xmlns:sv="/lib/sectioned_view">
+  <sv:testTrend action="${action}" relativeUrl="${relativeUrl}"/>
 </j:jelly>

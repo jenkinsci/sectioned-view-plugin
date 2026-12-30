@@ -16,11 +16,11 @@ You can combine any number of these sections in a view:
 | Section | What it shows |
 |---|---|
 | **List View Section** | A list of jobs with configurable columns |
-| **Test Result Section** | Test result trend graphs for the selected jobs |
-| **Job Graphs Section** | All supported trend graphs for the selected jobs, one row per job |
+| **Test Result Section** | The latest test result of the selected jobs and a chart of recent builds |
+| **Job Graphs Section** | All supported graphs for the selected jobs, one card per job |
 | **Text Section** | A block of text, plain or styled as a note, info, warning or tip |
 | **View Listing Section** | Links to other views |
-| **Folder Listing Section** | Links to folders and their contents. Requires the [Folders plugin](https://plugins.jenkins.io/cloudbees-folder/) |
+| **Folder Listing Section** | Links to folders and their contents, with the status of each job. Requires the [Folders plugin](https://plugins.jenkins.io/cloudbees-folder/) |
 
 ## Creating a sectioned view
 
@@ -34,30 +34,37 @@ Then use "Add Section" to add sections. Drag a section by its handle to change t
 
 ### Common options
 
-Every section has an optional name, which is shown as its heading. The "Advanced" area of each section has these options:
+Every section has these options:
 
+- **Name**: shown as the heading of the section. It is optional.
 - **Width**: Full, 1/2, 1/3 or 2/3 of the page.
 - **Align**: Center, Left or Right. Combine it with the width to place sections side by side, for example a 2/3 section on the left and a 1/3 section on the right.
+
+The heading of a List View, Test Result or Job Graphs section also shows how many of its jobs failed, are unstable, passed and so on. Clear "Show status counts next to the name" to leave the counts out.
+
+Click the arrow next to a heading to fold the section. Your browser remembers which sections you folded, so other users are not affected.
+
+When the window is too narrow to place sections side by side, they are shown below each other. To keep them side by side, clear "Stack sections in narrow windows" below the list of sections.
 
 Section names go through the markup formatter configured in Jenkins, so they can contain HTML if the formatter allows it.
 
 ### Selecting jobs
 
-The List View, Test Result and Job Graphs sections let you choose jobs in the "Advanced" area:
+The List View, Test Result and Job Graphs sections let you choose jobs in several ways:
 
-- Tick individual jobs.
-- Use a regular expression to include every job whose whole name matches. Select the option next to it to also search in subfolders. Jobs in folders are matched by their path, for example `platform/auth-service`.
-- Add job filters to narrow down the result.
+- Tick individual jobs. Use "Find a job" to search a long list.
+- In the "Advanced" area, use a regular expression to include every job whose whole name matches. Select the option next to it to also search in subfolders. Jobs in folders are matched by their path, for example `platform/auth-service`.
+- In the "Advanced" area, add job filters to narrow down the result.
 
 Jobs that the current user is not allowed to read are left out.
 
 ### List View Section
 
-Choose which columns to show and in which order. In narrow sections, remove a few columns so that the table fits.
+Choose which columns to show and in which order in the "Advanced" area. A table that is wider than its section scrolls sideways. In narrow sections, remove a few columns so that it fits.
 
 ### Test Result and Job Graphs sections
 
-Both show the test result trend of each selected job. A trend needs at least two builds with test results.
+Both show the latest test result of each selected job and a chart of its latest 20 builds, with failed tests in red. Point at a bar to see the numbers, or click it to open the test report of that build.
 
 The Job Graphs Section can also show trends of some older static analysis plugins. Trends from the [Warnings plugin](https://plugins.jenkins.io/warnings-ng/) are not supported.
 
@@ -113,6 +120,8 @@ jenkins:
                 - "lastSuccess"
                 - "lastDuration"
 ```
+
+Since version 1.35, you can set `showStatusCounts: false` on a section to leave out the status counts, and `stackWhenNarrow: false` on the view to keep sections side by side in narrow windows.
 
 ## Extensions
 

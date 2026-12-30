@@ -3,6 +3,7 @@ package hudson.plugins.sectioned_view;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.cloudbees.hudson.plugins.folder.Folder;
 import hudson.plugins.sectioned_view.SectionedViewSection.Positioning;
@@ -22,7 +23,9 @@ class SectionDefaultsJCasCTest {
         r.jenkins.createProject(Folder.class, "folder");
         SectionedView view = (SectionedView) r.jenkins.getView("test");
 
+        assertFalse(view.isStackWhenNarrow());
         for (SectionedViewSection section : view.getSections()) {
+            assertEquals(!"List without counts".equals(section.getName()), section.isShowStatusCounts(), section.getName());
             assertEquals(Width.FULL, section.getWidth(), section.getName());
             assertEquals(Positioning.CENTER, section.getAlignment(), section.getName());
             if (section instanceof TextSection) {

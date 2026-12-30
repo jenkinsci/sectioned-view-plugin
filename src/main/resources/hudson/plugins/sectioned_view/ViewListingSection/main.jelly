@@ -23,30 +23,34 @@ THE SOFTWARE.
 -->
 
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:sv="/lib/sectioned_view" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
   <d:taglib uri="local">
     <d:tag name="list-sub-views">
       <j:if test="${subViews.size() > 0}">
         <ul>
           <j:forEach var="view" items="${subViews}">
-            <li><a href="${rootURL}/${view.viewUrl}">${view.viewName}</a><j:if test="${view.views != null}"><local:list-sub-views subViews="${view.views}"/></j:if></li>
+            <li><a href="${rootURL}/${view.viewUrl}"><l:icon src="symbol-browsers"/><span>${view.viewName}</span></a><j:if test="${view.views != null}"><local:list-sub-views subViews="${view.views}"/></j:if></li>
           </j:forEach>
         </ul>
       </j:if>
     </d:tag>
   </d:taglib>
   
-  <j:if test="${section.name.length() > 0}">
-    <h2><j:out value="${app.markupFormatter.translate(section.name)}"/><a class="sectioned-view-section-link" href="#${sectionAnchor}" aria-label="Link to this section">#</a></h2>
-  </j:if>
-  <div>
-    <table>
-      <tr>
-        <j:forEach var="viewColumn" items="${section.getNestedViewColumns(it.owner)}">
-          <td>
+  <sv:header/>
+  <j:set var="columns" value="${section.getNestedViewColumns(it.owner)}"/>
+  <j:choose>
+  <j:when test="${columns.get(0).isEmpty()}">
+    <sv:empty title="${%No views in this section.}" action="${%Choose views}"/>
+  </j:when>
+  <j:otherwise>
+        <div class="sectioned-view-cards">
+        <j:forEach var="viewColumn" items="${columns}">
+          <div class="sectioned-view-cards__column">
             <j:forEach var="view" items="${viewColumn}">
               <div class="jenkins-card sectioned-view-card">
-                <div class="jenkins-alert jenkins-alert-info jenkins-!-margin-bottom-0"><a href="${rootURL}/${view.viewUrl}">${view.viewName}</a></div>
+                <a class="sectioned-view-card__title" href="${rootURL}/${view.viewUrl}">
+                  <l:icon src="symbol-browsers"/><span>${view.viewName}</span>
+                </a>
                 <j:if test="${view.views != null}">
                   <div class="sectioned-view-panel-content">
                     <local:list-sub-views subViews="${view.views}"/>
@@ -54,9 +58,9 @@ THE SOFTWARE.
                 </j:if>
               </div>
             </j:forEach>
-          </td>
+          </div>
         </j:forEach>
-      </tr>
-    </table>
-  </div>
+      </div>
+  </j:otherwise>
+  </j:choose>
 </j:jelly>

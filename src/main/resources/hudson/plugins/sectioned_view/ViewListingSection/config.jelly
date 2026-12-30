@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 -->
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:sv="/lib/sectioned_view" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
   <d:taglib uri="local">
     <d:tag name="tree-view">
       <j:forEach var="view" items="${views}">
@@ -58,13 +58,8 @@ THE SOFTWARE.
         <local:tree-view views="${it.owner.views}" prefix=""/>
       </div>
     </f:entry>
+    <sv:placement/>
     <f:advanced>
-      <f:entry field="alignment" title="${%Align}">
-        <f:enum>${it.description}</f:enum>
-      </f:entry>
-      <f:entry field="width" title="${%Width}">
-        <f:enum>${it.description}</f:enum>
-      </f:entry>
       <f:entry field="columns" title="${%Columns}">
         <f:number default="1" clazz="required positive-number" min="1"/>
       </f:entry>

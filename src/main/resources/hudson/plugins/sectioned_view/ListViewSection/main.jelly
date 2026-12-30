@@ -23,16 +23,16 @@ THE SOFTWARE.
 -->
 
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
-<j:if test="${section.name.length() > 0}">
-  <h2><j:out value="${app.markupFormatter.translate(section.name)}"/><a class="sectioned-view-section-link" href="#${sectionAnchor}" aria-label="Link to this section">#</a></h2>
-</j:if>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:sv="/lib/sectioned_view" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
 <j:set var="sectionItems" value="${section.getItems(it.ownerItemGroup)}"/>
-<j:if test="${empty(sectionItems)}">
-  <p>No jobs in this section.</p>
-</j:if>
-
+<sv:header items="${sectionItems}"/>
+<j:choose>
+<j:when test="${empty(sectionItems)}">
+  <sv:empty title="${%No jobs in this section.}" action="${%Choose jobs}"/>
+</j:when>
+<j:otherwise>
 <j:set var="columnExtensions" value="${section.columns}"/>
+<div class="sectioned-view-scroll">
 <table id="projectstatus" class="jenkins-table sortable  ${iconSize == '16x16' ? 'jenkins-table--small' : iconSize == '24x24' ? 'jenkins-table--medium' : ''}">
   <thead>
     <tr>
@@ -49,4 +49,7 @@ THE SOFTWARE.
     </j:forEach>
   </tbody>
 </table>
+</div>
+</j:otherwise>
+</j:choose>
 </j:jelly>
